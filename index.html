@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MM WBCS ACADEMY 9732974125 free mock test for comp exam</title>
+    <!-- Firebase App and Firestore SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { max-width: 800px; width: 100%; background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1, h2 { text-align: center; color: #1e3a8a; }
+        .form-group { margin-bottom: 20px; text-align: center; }
+        input[type="text"] { width: 80%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 16px; outline: none; transition: 0.3s; }
+        input[type="text"]:focus { border-color: #3b82f6; }
+        .btn { background: #2563eb; color: white; padding: 12px 24px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; font-weight: bold; width: 100%; max-width: 250px; margin: 10px auto; display: block; }
+        .btn:hover { background: #1d4ed8; }
+        .btn-success { background: #16a34a; }
+        .btn-success:hover { background: #15803d; }
+        #timer { font-size: 20px; font-weight: bold; color: #dc2626; text-align: center; position: sticky; top: 10px; background: white; padding: 10px; border: 2px solid #dc2626; border-radius: 8px; display: inline-block; left: 50%; transform: translateX(-50%); z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .question-block { margin-bottom: 25px; padding: 20px; border-radius: 8px; background: #f8fafc; border-left: 5px solid #3b82f6; }
+        .options-label { display: block; margin: 10px 0; cursor: pointer; padding: 10px; border-radius: 6px; background: #ffffff; border: 1px solid #e2e8f0; transition: 0.2s; }
+        .options-label:hover { background: #f1f5f9; }
+        input[type="radio"] { margin-right: 10px; transform: scale(1.2); }
+        .hidden { display: none; }
+        #result-box { background: #eff6ff; padding: 20px; border-radius: 10px; border: 2px solid #bfdbfe; margin-bottom: 25px; text-align: center; }
+        .correct-ans { background: #dcfce7 !important; border-color: #22c55e !important; color: #15803d; font-weight: bold; }
+        .wrong-ans { background: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c; font-weight: bold; }
+        .badge { display: inline-block; padding: 2px 8px; font-size: 12px; font-weight: bold; border-radius: 4px; margin-left: 10px; color: white; }
+        .badge-success { background: #22c55e; }
+        .badge-danger { background: #ef4444; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Screen 1: Name Input -->
+    <div id="login-screen">
+        <h1>MM WBCS ACADEMY 9732974125 free mock test for comp exam</h1>
+        <h2>পরীক্ষা শুরু করার আগে আপনার নাম লিখুন</h2>
+        <div class="form-group">
+            <input type="text" id="student-name" placeholder="এখানে আপনার নাম লিখুন..." required>
+        </div>
+        <button class="btn" onclick="startTest()">পরীক্ষা শুরু করুন</button>
+    </div>
+
+    <!-- Screen 2: Quiz Screen -->
+    <div id="quiz-screen" class="hidden">
+        <div id="timer">সময় বাকি: 40:00</div>
+        <h1>General Studies & English Mock Test (50 Marks)</h1>
+        <hr>
+        <form id="quiz-form">
+            <div id="questions-container"></div>
+            <button type="button" class="btn btn-success" onclick="submitTest(false)">মক টেস্ট সাবমিট করুন</button>
+        </form>
+    </div>
+
+    <!-- Screen 3: Result Screen -->
+    <div id="result-screen" class="hidden">
+        <h1>পরীক্ষার ফলাফল</h1>
+        <div id="result-box"></div>
+        <hr>
+        <div id="review-container"></div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // ১. ফায়ারবেস কনফিগারেশন
+    // ==========================================
+    const firebaseConfig = {
+       apiKey: "AIzaSyB_EiAd5YJZw_gRB_ktN61JhQA8jc1u1Vw",
+    authDomain: "mock-test-11-for-comp.firebaseapp.com",
+    projectId: "mock-test-11-for-comp",
+    storageBucket: "mock-test-11-for-comp.firebasestorage.app",
+    messagingSenderId: "432506743489",
+    appId: "1:432506743489:web:55e42dcda37146dcfac240"
+    };
+    
+    var db = null;
+    try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+    } catch (e) {
+        console.log("Firebase initialization error:", e);
+    }
+
+    // ৫০টি প্রশ্নের তালিকা
+    const questionsData = [
+        { q: "ভারতের সংবিধান কার্যকর হয় কোন তারিখে?", a: ["১৫ আগস্ট ১৯৪৭", "২৬ নভেম্বর ১৯৪৯", "২৬ জানুয়ারি ১৯৫০", "২ অক্টোবর ১৯৫০"], ans: "C" },
+        { q: "ভারতের জাতীয় খেলা হিসেবে ঐতিহ্যগতভাবে কোন খেলাটিকে উল্লেখ করা হয়?", a: ["ক্রিকেট", "হকি", "ফুটবল", "কাবাডি"], ans: "B" },
+        { q: "ভারতীয় সংবিধানের ৩৬৮ অনুচ্ছেদ সম্পর্কিত—", a: ["জরুরি অবস্থা", "সংশোধন", "নির্বাচন", "নাগরিকত্ব"], ans: "B" },
+        { q: "মানবদেহে রক্ত পরিশোধনের প্রধান অঙ্গ কোনটি?", a: ["হৃদপিণ্ড", "ফুসফুস", "বৃক্ক", "পাকস্থলী"], ans: "C" },
+        { q: "'সত্যমেব জয়তে' কোন উপনিষদ থেকে নেওয়া হয়েছে?", a: ["ঈশ", "কেন", "মুণ্ডক", "কঠ"], ans: "C" },
+        { q: "চৌরি-চৌরা ঘটনার পর মহাত্মা গান্ধী কোন আন্দোলন প্রত্যাহার করে নেন?", a: ["আইন অমান্য আন্দোলন", "অসহযোগ আন্দোলন", "ভারত ছাড়ো আন্দোলন", "স্বদেশী আন্দোলন"], ans: "B" },
+        { q: "'ইন্ডিকা' গ্রন্থের রচয়িতা কে?", a: ["ফা-হিয়েন", "হিউয়েন সাং", "মেগাস্থিনিস", "আল-বিরুনি"], ans: "C" },
+        { q: "১৭৯৩ সালে প্রবর্তিত চিরস্থায়ী বন্দোবস্তের সঙ্গে কার নাম বিশেষভাবে যুক্ত?", a: ["লর্ড ওয়েলেসলি", "লর্ড কর্নওয়ালিস", "লর্ড ডালহৌসি", "লর্ড রিপন"], ans: "B" },
+        { q: "ভারতের কোন নদীকে 'দক্ষিণ ভারতের গঙ্গা' বলা হয়?", a: ["কৃষ্ণা", "কাবেরী", "গোদাবরী", "তুঙ্গভদ্রা"], ans: "C" },
+        { q: "নর্মদা নদী কোন ধরনের উপত্যকার মধ্য দিয়ে প্রবাহিত হয়েছে?", a: ["হিমবাহ উপত্যকা", "রিফট উপত্যকা", "গিরিখাত", "ডেল্টা উপত্যকা"], ans: "B" },
+        { q: "ভারতের নির্বাচন কমিশন সংবিধানের কোন অনুচ্ছেদের অধীনে প্রতিষ্ঠিত?", a: ["280", "324", "356", "368"], ans: "B" },
+        { q: "রাজ্যসভায় রাষ্ট্রপতি কতজন সদস্য মনোনীত করতে পারেন?", a: ["10", "12", "14", "15"], ans: "B" },
+        { q: "ভারতের সংবিধানের মৌলিক অধিকার কোন অংশে রয়েছে?", a: ["Part II", "Part III", "Part IV", "Part IVA"], ans: "B" },
+        { q: "ভারতে মুদ্রানীতি পরিচালনার প্রধান দায়িত্ব কোন প্রতিষ্ঠানের?", a: ["অর্থ মন্ত্রক", "RBI", "NITI Aayog", "SEBI"], ans: "B" },
+        { q: "GDP-তে 'D' বলতে কী বোঝায়?", a: ["Development", "Domestic", "Demand", "Distribution"], ans: "B" },
+        { q: "ভারতের জাতীয় আয় হিসাব বর্তমানে কোন সংস্থা প্রকাশ করে?", a: ["RBI", "NSO", "SEBI", "Finance Commission"], ans: "B" },
+        { q: "মানুষের রক্তে অক্সিজেন পরিবহনের জন্য দায়ী প্রধান উপাদান কোনটি?", a: ["প্লাজমা", "হিমোগ্লোবিন", "প্লেটলেট", "শ্বেত রক্তকণিকা"], ans: "B" },
+        { q: "ইনসুলিন হরমোন কোন অঙ্গ থেকে নিঃসৃত হয়?", a: ["যকৃত", "অগ্ন্যাশয়", "থাইরয়েড", "পিটুইটারি"], ans: "B" },
+        { q: "Thomas Cup কোন খেলার সঙ্গে সম্পর্কিত?", a: ["টেবিল টেনিস", "ব্যাডমিন্টন", "টেনিস", "হকি"], ans: "B" },
+        { q: "'Ranji Trophy' কোন খেলার সঙ্গে সম্পর্কিত?", a: ["ফুটবল", "ক্রিকেট", "হকি", "কাবাডি"], ans: "B" },
+        { q: "'অভিনব ভারত' সংগঠনটি প্রতিষ্ঠার সঙ্গে কার নাম যুক্ত?", a: ["লালা লাজপত রায়", "বিনায়ক দামোদর সাভারকর", "অরবিন্দ ঘোষ", "রাসবিহারী বসু"], ans: "B" },
+        { q: "ভারতীয় জাতীয় কংগ্রেসের প্রথম মহিলা সভাপতি কে ছিলেন?", a: ["সরোজিনী নাইডু", "অ্যানি বেসান্ত", "বিজয়লক্ষ্মী পণ্ডিত", "নেলি সেনগুপ্ত"], ans: "B" },
+        { q: "'বুলন্দ দরওয়াজা' নির্মাণ করেছিলেন কোন মুঘল সম্রাট?", a: ["হুমায়ুন", "আকবর", "জাহাঙ্গীর", "শাহজাহান"], ans: "B" },
+        { q: "১৯৩২ সালের পুনা চুক্তি প্রধানত কার মধ্যে সম্পাদিত হয়েছিল?", a: ["গান্ধী ও জিন্নাহ", "গান্ধী ও বি. আর. আম্বেদকর", "নেহরু ও আম্বেদকর", "তিলক ও গান্ধী"], ans: "B" },
+        { q: "ভারতের কোন মৃত্তিকা তুলা চাষের জন্য বিশেষভাবে উপযোগী?", a: ["পলিমাটি", "কৃষ্ণমাটি", "ল্যাটেরাইট মাটি", "লাল মাটি"], ans: "B" },
+        { q: "পশ্চিমবঙ্গের কোন অঞ্চল 'রাঢ়' অঞ্চলের অন্তর্ভুক্ত?", a: ["দার্জিলিং", "পুরুলিয়া-বাঁকুড়া", "সুন্দরবন", "কোচবিহার"], ans: "B" },
+        { q: "ভারতের কোন নদী 'বিহারের দুঃখ' নামে পরিচিত?", a: ["গণ্ডক", "কোসি", "সোন", "মহানন্দা"], ans: "B" },
+        { q: "'Basic Structure Doctrine' কোন মামলার রায়ের সঙ্গে সম্পর্কিত?", a: ["গোলকনাথ মামলা", "কেশবানন্দ ভারতী মামলা", "মিনার্ভা মিলস মামলা", "শঙ্করী প্রসাদ মামলা"], ans: "B" },
+        { q: "ভারতের সংবিধানের ৩৬৮ নম্বর অনুচ্ছেদ সম্পর্কিত—", a: ["জরুরি অবস্থা", "সংবিধান সংশোধন", "রাষ্ট্রপতির নির্বাচন", "মৌলিক অধিকার"], ans: "B" },
+        { q: "কোন সাংবিধানিক সংশোধনীর মাধ্যমে পঞ্চায়েত ব্যবস্থা সাংবিধানিক মর্যাদা লাভ করে?", a: ["42তম", "44তম", "73তম", "74তম"], ans: "C" },
+        { q: "'Open Market Operations' বলতে RBI-এর কোন কার্যকলাপকে বোঝায়?", a: ["বৈদেশিক মুদ্রা ক্রয়-বিক্রয়", "সরকারি সিকিউরিটি ক্রয়-বিক্রয়", "সোনা ক্রয়-বিক্রয়", "বাণিজ্যিক ব্যাংকের শেয়ার ক্রয়"], ans: "B" },
+        { q: "রাজস্ব ঘাটতি বলতে বোঝায়—", a: ["মোট ব্যয় − মোট রাজস্ব প্রাপ্তি", "রাজস্ব ব্যয় − রাজস্ব প্রাপ্তি", "মূলধনী ব্যয় − মূলধনী প্রাপ্তি", "মোট ঋণ − মোট সম্পদ"], ans: "B" },
+        { q: "আলোক তড়িৎ ক্রিয়া (Photoelectric Effect) ব্যাখ্যার জন্য কোন বিজ্ঞানী নোবেল পুরস্কার পান?", a: ["নিউটন", "আইনস্টাইন", "বোর", "রাদারফোর্ড"], ans: "B" },
+        { q: "মানুষের দেহে ইউরিয়া প্রধানত কোথায় উৎপন্ন হয়?", a: ["বৃক্ক", "যকৃত", "অগ্ন্যাশয়", "প্লীহা"], ans: "B" },
+        { q: "'Grand Slam' শব্দটি প্রধানত কোন খেলাটির চারটি প্রধান প্রতিযোগিতার ক্ষেত্রে ব্যবহৃত হয়?", a: ["ফুটবল", "ক্রিকেট", "টেনিস", "হকি"], ans: "C" },
+        { q: "Choose the correct article: He is ___ honest man.", a: ["a", "an", "the", "no article"], ans: "B" },
+        { q: "Fill in the blank with the appropriate preposition: She is good ___ mathematics.", a: ["in", "at", "on", "with"], ans: "B" },
+        { q: "Choose the correct synonym of “Abundant”.", a: ["Scarce", "Plentiful", "Limited", "Rare"], ans: "B" },
+        { q: "Choose the antonym of “Hostile”.", a: ["Aggressive", "Unfriendly", "Friendly", "Cruel"], ans: "C" },
+        { q: "One word substitution: “One who knows many languages”", a: ["Linguist", "Polyglot", "Orator", "Philanthropist"], ans: "B" },
+        { q: "Choose the correctly spelt word.", a: ["Consciencious", "Conscientious", "Conscencious", "Conscientous"], ans: "B" },
+        { q: "Identify the correct sentence.", a: ["Neither of the boys have done his homework.", "Neither of the boys has done his homework.", "Neither of the boys have done their homework.", "Neither of the boys are doing his homework."], ans: "B" },
+        { q: "Fill in the blank: He has been living here ___ 2015.", a: ["for", "from", "since", "by"], ans: "C" },
+        { q: "Choose the correct passive voice: “People speak English all over the world.”", a: ["English is spoken all over the world.", "English was spoken all over the world.", "English has spoken all over the world.", "English speaks all over the world."], ans: "A" },
+        { q: "Choose the correct indirect speech: He said, “I am busy.”", a: ["He said that I am busy.", "He said that he was busy.", "He said that he is busy.", "He says that he was busy."], ans: "B" },
+        { q: "Choose the synonym of “Meticulous”.", a: ["Careless", "Careful", "Negligent", "Hasty"], ans: "B" },
+        { q: "Choose the antonym of “Benevolent”.", a: ["Kind", "Generous", "Malevolent", "Helpful"], ans: "C" },
+        { q: "One word substitution: “A person who hates mankind”", a: ["Philanthropist", "Misogynist", "Misanthrope", "Optimist"], ans: "C" },
+        { q: "Identify the error: “Each of the students have submitted their assignment.”", a: ["Each", "students", "have", "their assignment"], ans: "C" },
+        { q: "Choose the correct sentence.", a: ["No sooner did he arrive when it started raining.", "No sooner had he arrived than it started raining.", "No sooner he had arrived than it started raining.", "No sooner did he arrived than it started raining."], ans: "B" }
+    ];
+
+    let studentName = "";
+    let timeRemaining = 40 * 60; 
+    let timerInterval;
+
+    function loadQuestions() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+        questionsData.forEach((item, index) => {
+            const qNum = index + 1;
+            const optionLetters = ["A", "B", "C", "D"];
+            let optionsHTML = '';
+            
+            item.a.forEach((opt, i) => {
+                optionsHTML += `
+                    <label class="options-label" id="label-q${qNum}-${optionLetters[i]}">
+                        <input type="radio" name="q${qNum}" value="${optionLetters[i]}">
+                        <strong>${optionLetters[i]}.</strong> ${opt}
+                    </label>
+                `;
+            });
+
+            const qBlock = document.createElement('div');
+            qBlock.className = 'question-block';
+            qBlock.innerHTML = `<h3>প্রশ্ন ${qNum}: ${item.q}</h3>${optionsHTML}`;
+            container.appendChild(qBlock);
+        });
+    }
+
+    function startTest() {
+        const nameInput = document.getElementById('student-name').value.trim();
+        if(!nameInput) {
+            alert("পরীক্ষা শুরু করার জন্য আপনার নাম ইনপুট করুন!");
+            return;
+        }
+        studentName = nameInput;
+        document.getElementById('login-screen').className = 'hidden';
+        document.getElementById('quiz-screen').className = '';
+        loadQuestions();
+        
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            let mins = Math.floor(timeRemaining / 60);
+            let secs = timeRemaining % 60;
+            let formattedMins = mins < 10 ? '0' + mins : mins;
+            let formattedSecs = secs < 10 ? '0' + secs : secs;
+            document.getElementById('timer').innerText = `সময় বাকি: ${formattedMins}:${formattedSecs}`;
+            
+            if(timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                alert("৪০ মিনিট সময় শেষ! মক টেস্টটি অটো-সাবমিট হচ্ছে।");
+                submitTest(true);
+            }
+        }, 1000);
+    }
+
+    function submitTest(isAutoSubmit) {
+        if(!isAutoSubmit && !confirm("আপনি কি নিশ্চিত সাবমিট করতে চান?")) return;
+        clearInterval(timerInterval);
+
+        let correctCount = 0;
+        let wrongCount = 0;
+        let unansweredCount = 0;
+
+        document.getElementById('quiz-screen').className = 'hidden';
+        document.getElementById('result-screen').className = '';
+        
+        const reviewContainer = document.getElementById('review-container');
+        reviewContainer.innerHTML = '<h2>উত্তরপত্র পর্যালোচনা (Preview)</h2>';
+
+        questionsData.forEach((item, index) => {
+            const qNum = index + 1;
+            const selectedOpt = document.querySelector(`input[name="q${qNum}"]:checked`);
+            const userAns = selectedOpt ? selectedOpt.value : null;
+            
+            if(userAns === null) unansweredCount++;
+            else if(userAns === item.ans) correctCount++;
+            else wrongCount++;
+
+            const cloneBlock = document.getElementsByClassName('question-block')[index].cloneNode(true);
+            reviewContainer.appendChild(cloneBlock);
+
+            const correctLabel = reviewContainer.querySelector(`#label-q${qNum}-${item.ans}`);
+            if(correctLabel) {
+                correctLabel.className += ' correct-ans';
+                correctLabel.innerHTML += ' <span class="badge badge-success">সঠিক উত্তর</span>';
+            }
+            if(userAns && userAns !== item.ans) {
+                const wrongLabel = reviewContainer.querySelector(`#label-q${qNum}-${userAns}`);
+                if(wrongLabel) {
+                    wrongLabel.className += ' wrong-ans';
+                    wrongLabel.innerHTML += ' <span class="badge badge-danger">আপনার উত্তর (ভুল)</span>';
+                }
+            }
+        });
+
+        // ফাইনাল নম্বর হিসাব (+1 এবং -0.25)
+        let finalScore = (correctCount * 1) - (wrongCount * 0.25);
+
+        document.getElementById('result-box').innerHTML = `
+            <h3>পরীক্ষার্থীর নাম: ${studentName}</h3>
+            <p style="font-size: 22px; font-weight:bold; color:#1e3a8a;">মোট স্কোর: ${finalScore} / 50</p>
+            <p>সঠিক: <span style="color:green; font-weight:bold;">${correctCount}</span> | ভুল: <span style="color:red; font-weight:bold;">${wrongCount}</span> | উত্তর দেওয়া হয়নি: ${unansweredCount}</p>
+        `;
+
+        // ফায়ারবেসে ডাটা সেভ
+        if (db) {
+            db.collection("merit_list").add({
+                studentName: studentName,
+                correctAnswers: correctCount,
+                wrongAnswers: wrongCount,
+                finalScore: finalScore,
+                timestamp: new Date().toLocaleString()
+            }).catch(err => console.error("Firebase save error: ", err));
+        }
+
+        // ==========================================
+        // ২. গুগল শিটের Web App URL
+        // ==========================================
+        const googleSheetUrl = "https://script.google.com/macros/s/AKfycbwge3A-RyvKbs_1ebWPW05ugxcXm_Gkgnvs9UfE6YXOAKrQi3WZVHDtdgGahbBFrs4kcA/exec";
+        if(googleSheetUrl) {
+            fetch(googleSheetUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain" },
+                body: JSON.stringify({
+                    name: studentName,
+                    correct: correctCount,
+                    wrong: wrongCount,
+                    score: finalScore
+                })
+            })
+            .then(() => console.log("Data sent to Google Sheet!"))
+            .catch(err => console.error("Sheet error: ", err));
+        }
+    }
+</script>
+</body>
+</html>
